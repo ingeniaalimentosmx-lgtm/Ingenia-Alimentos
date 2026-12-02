@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Costeo de recetas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f4;--surface:#fff;--ink:#17261f;--muted:#5d6e65;--line:#d5dfd9;--accent:#0f6b57;--accent-ink:#fff;--hl:#f6c945;--hl-ink:#2b2200;--bad:#b3261e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a16;--surface:#17251f;--ink:#e8f1ec;--muted:#9bb0a5;--line:#2a3d34;--accent:#4fc3a1;--accent-ink:#06241a;--hl:#f6c945;--hl-ink:#2b2200;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a16;--surface:#17251f;--ink:#e8f1ec;--muted:#9bb0a5;--line:#2a3d34;--accent:#4fc3a1;--accent-ink:#06241a;--hl:#f6c945;--hl-ink:#2b2200;--bad:#ff8a80;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
+.lead{color:var(--muted);margin:0 0 20px;max-width:60ch}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:1fr 340px;align-items:start}.side{position:sticky;top:16px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{font-size:1.05rem;margin:0 0 12px;font-weight:600}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 9px;min-height:40px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.f{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ing{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px;grid-template-columns:repeat(6,1fr)}
+.ing .n{grid-column:1/-1}
+.ing .q{grid-column:span 3}.ing .pp{grid-column:span 3}.ing .pq{grid-column:span 3}.ing .m{grid-column:span 3}
+.ing .foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem}
+@media(min-width:640px){.ing{grid-template-columns:2.2fr 1fr .9fr 1fr 1fr .8fr}.ing .n,.ing .q,.ing .pp,.ing .pq,.ing .m{grid-column:auto}.ing .n{grid-column:1/-1}}
+.cost{font-weight:600}.err{color:var(--bad);font-size:.82rem}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;min-height:40px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.link{border:0;background:none;color:var(--bad);padding:4px 8px;min-height:32px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.price{background:var(--hl);color:var(--hl-ink);border-radius:10px;padding:16px;margin-bottom:12px}
+.price small{display:block;font-size:.85rem}
+.price strong{font-size:2.4rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+dt{color:var(--muted)}dd{margin:0;font-weight:600;text-align:right}
+.note{font-size:.8rem;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Costeo de recetas</h1>
+<p class="lead">Captura lo que compras y lo que usas. Obtén el costo por pieza, el precio sugerido y tu ganancia real.</p>
+<div class="grid">
+<div>
+<section class="card"><h2>Tu producto</h2>
+<div class="f">
+<div><label for="name">Nombre del producto</label><input id="name" data-g="name"></div>
+<div><label for="yield">Piezas o porciones que rinde la receta</label><input id="yield" data-g="yield" type="number" inputmode="decimal" min="1" step="any"></div>
+</div></section>
+<section class="card"><h2>Ingredientes</h2>
+<div id="rows"></div>
+<div class="bar"><button class="primary" id="add">Agregar ingrediente</button><button id="clear">Empezar en blanco</button></div>
+<p class="note">Merma: porcentaje que se pierde al preparar (cáscara, cocción, desperdicio). Se suma al costo.</p>
+</section>
+<section class="card"><h2>Otros costos y ganancia</h2>
+<div class="f">
+<div><label for="pack">Empaque por pieza ($)</label><input id="pack" data-g="pack" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="over">Mano de obra y gastos (% sobre ingredientes)</label><input id="over" data-g="over" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="margin">Margen de ganancia deseado (%)</label><input id="margin" data-g="margin" type="number" inputmode="decimal" min="0" max="95" step="any"></div>
+<div><label for="cur">Precio al que vendes hoy ($, opcional)</label><input id="cur" data-g="cur" type="number" inputmode="decimal" min="0" step="any"></div>
+</div></section>
+</div>
+<aside class="side" aria-live="polite">
+<div class="price"><small>Precio sugerido por pieza</small><strong id="rPrice">—</strong></div>
+<section class="card"><h2>Resumen</h2><dl>
+<div><dt>Costo de ingredientes</dt><dd id="rIng"></dd></div>
+<div><dt>Mano de obra y gastos</dt><dd id="rOver"></dd></div>
+<div><dt>Empaque total</dt><dd id="rPack"></dd></div>
+<div><dt>Costo de la receta</dt><dd id="rBatch"></dd></div>
+<div><dt>Costo por pieza</dt><dd id="rUnit"></dd></div>
+<div><dt>Ganancia por pieza</dt><dd id="rProfit"></dd></div>
+<div><dt>Ganancia por receta</dt><dd id="rProfitB"></dd></div>
+<div><dt>Tu margen con el precio actual</dt><dd id="rReal">—</dd></div>
+</dl>
+<p class="note">Cálculo estimado con los datos que capturas. El precio de venta final depende también de tu mercado y de impuestos aplicables.</p></section>
+</aside>
+</div>
+</main>
+<script>
+var U={g:['m',1],kg:['m',1000],ml:['v',1],l:['v',1000],pza:['c',1]};
+var KEY='costeo-v1';
+var ex={name:'Brownies',yield:12,pack:3,over:20,margin:60,cur:'',rows:[
+{n:'Harina',q:150,u:'g',pp:24,pq:1,pu:'kg',m:0},
+{n:'Azúcar',q:200,u:'g',pp:30,pq:1,pu:'kg',m:0},
+{n:'Mantequilla',q:150,u:'g',pp:48,pq:225,pu:'g',m:0},
+{n:'Chocolate amargo',q:200,u:'g',pp:70,pq:200,pu:'g',m:0},
+{n:'Huevo',q:4,u:'pza',pp:50,pq:12,pu:'pza',m:0}]};
+var S;
+try{var sv=localStorage.getItem(KEY);S=sv?JSON.parse(sv):null}catch(e){S=null}
+if(!S||!Array.isArray(S.rows))S=JSON.parse(JSON.stringify(ex));
+var $=function(id){return document.getElementById(id)};
+var fmt=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function opts(sel){return Object.keys(U).map(function(k){return '<option'+(k===sel?' selected':'')+'>'+k+'</option>'}).join('')}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function rowCost(r){var a=U[r.u],b=U[r.pu];
+ if(!(r.pq>0)||!(r.pp>0)||!(r.q>0))return{c:0};
+ if(a[0]!==b[0])return{c:0,err:true};
+ return{c:(r.q*a[1])/(r.pq*b[1])*r.pp/(1-Math.min(+r.m||0,95)/100)}}
+function renderRows(){
+ $('rows').innerHTML=S.rows.map(function(r,i){return '<div class="ing">'+
+ '<div class="n"><label>Ingrediente</label><input data-i="'+i+'" data-k="n" value="'+esc(r.n)+'"></div>'+
+ '<div class="q"><label>Cantidad que usas</label><input data-i="'+i+'" data-k="q" type="number" inputmode="decimal" min="0" step="any" value="'+esc(r.q)+'"></div>'+
+ '<div><label>Unidad</label><select data-i="'+i+'" data-k="u">'+opts(r.u)+'</select></div>'+
+ '<div class="pp"><label>Precio de compra ($)</label><input data-i="'+i+'" data-k="pp" type="number" inputmode="decimal" min="0" step="any" value="'+esc(r.pp)+'"></div>'+
+ '<div class="pq"><label>Cantidad que compras</label><input data-i="'+i+'" data-k="pq" type="number" inputmode="decimal" min="0" step="any" value="'+esc(r.pq)+'"></div>'+
+ '<div><label>Unidad</label><select data-i="'+i+'" data-k="pu">'+opts(r.pu)+'</select></div>'+
+ '<div class="m"><label>Merma (%)</label><input data-i="'+i+'" data-k="m" type="number" inputmode="decimal" min="0" max="95" step="any" value="'+esc(r.m)+'"></div>'+
+ '<div class="foot"><span>Costo: <span class="cost" id="c'+i+'"></span> <span class="err" id="e'+i+'"></span></span><button class="link" data-del="'+i+'">Quitar</button></div></div>'}).join('')||'<p class="note">Aún no hay ingredientes. Agrega el primero para empezar.</p>';
+ calc()}
+function calc(){
+ var ing=0;
+ S.rows.forEach(function(r,i){var x=rowCost(r);ing+=x.c;
+  var c=$('c'+i),e=$('e'+i);if(c)c.textContent=fmt.format(x.c);if(e)e.textContent=x.err?'Las unidades no son compatibles (peso, volumen o piezas).':''});
+ var y=+S.yield>0?+S.yield:0,over=ing*(+S.over||0)/100,pack=(+S.pack||0)*y,batch=ing+over+pack;
+ var unit=y?batch/y:0,m=Math.min(+S.margin||0,95)/100,price=unit/(1-m),pr=price-unit;
+ $('rIng').textContent=fmt.format(ing);$('rOver').textContent=fmt.format(over);$('rPack').textContent=fmt.format(pack);
+ $('rBatch').textContent=fmt.format(batch);$('rUnit').textContent=fmt.format(unit);
+ $('rProfit').textContent=fmt.format(pr);$('rProfitB').textContent=fmt.format(pr*y);
+ $('rPrice').textContent=y&&batch?fmt.format(price):'—';
+ var cur=+S.cur;$('rReal').textContent=cur>0&&unit?(((cur-unit)/cur)*100).toFixed(1)+' %':'—'}
+function fill(){document.querySelectorAll('[data-g]').forEach(function(el){el.value=S[el.dataset.g]==null?'':S[el.dataset.g]})}
+document.addEventListener('input',function(e){var t=e.target;
+ if(t.dataset.g){S[t.dataset.g]=t.type==='number'?(t.value===''?'':+t.value):t.value}
+ else if(t.dataset.k){S.rows[+t.dataset.i][t.dataset.k]=t.type==='number'?(t.value===''?'':+t.value):t.value}
+ else return;calc();save()});
+document.addEventListener('change',function(e){var t=e.target;if(t.tagName==='SELECT'&&t.dataset.k){S.rows[+t.dataset.i][t.dataset.k]=t.value;calc();save()}});
+document.addEventListener('click',function(e){var d=e.target.dataset.del;
+ if(d!=null){S.rows.splice(+d,1);renderRows();save()}});
+$('add').onclick=function(){S.rows.push({n:'',q:'',u:'g',pp:'',pq:'',pu:'kg',m:0});renderRows();save();var l=document.querySelectorAll('.ing .n input');l[l.length-1].focus()};
+$('clear').onclick=function(){S={name:'',yield:'',pack:0,over:0,margin:50,cur:'',rows:[]};fill();renderRows();save()};
+fill();renderRows();
+</script>
+</body>
+</html>

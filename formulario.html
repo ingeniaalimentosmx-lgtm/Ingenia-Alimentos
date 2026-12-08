@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solicitud de tabla nutrimental</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#0a1a33;--muted:#58698a;--line:#d6dfee;--accent:#2563eb;--accent-ink:#fff;--bad:#b3261e;--ok:#14633f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1424;--surface:#101e36;--ink:#e6eefb;--muted:#9fb3d4;--line:#243656;--accent:#60a5fa;--accent-ink:#06142b;--bad:#ff8a80;--ok:#7be0ab;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+main{max-width:820px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800;margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--muted);margin:0 0 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+h2{font-size:1.1rem;margin:0 0 4px;font-weight:600}
+.hint{font-size:.88rem;color:var(--muted);margin:0 0 14px;white-space:pre-line}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 9px;min-height:42px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.pair{display:grid;grid-template-columns:1fr 110px;gap:8px}
+.row{display:grid;gap:8px;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding:10px 0}
+.row .n,.row .b,.row .ph{grid-column:1/-1}
+.row .x{grid-column:1/-1;text-align:right}
+@media(min-width:680px){.row{grid-template-columns:2fr 1fr 1fr 1.5fr 1.9fr auto;align-items:end}.row .n,.row .b,.row .ph,.row .x{grid-column:auto}.row .x{text-align:left}}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 16px;min-height:42px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;font-size:1.02rem}
+button.link{border:0;background:none;color:var(--bad);padding:4px 6px;min-height:34px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.95rem;color:var(--ink);margin:0}
+.chk input{width:20px;min-height:20px;margin-top:2px}
+input[type=file]{padding:6px;font-size:.82rem}
+.why{margin:6px 0 0 30px}
+.sub{margin-top:14px;display:none}
+.sub.on{display:block}
+#msg{margin-top:14px;padding:12px;border-radius:8px;display:none;font-weight:600}
+#msg.err{display:block;background:transparent;border:1px solid var(--bad);color:var(--bad)}
+#msg.ok{display:block;border:1px solid var(--ok);color:var(--ok)}
+.note{font-size:.8rem;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Solicitud de tabla nutrimental</h1>
+<p class="lead">Llena los datos de tu producto. Con esta información se calcula la tabla nutrimental y los sellos de advertencia. Pesa tus ingredientes antes de capturarlos.</p>
+
+<form id="f" novalidate>
+<section class="card">
+<h2>Datos del producto</h2>
+<div class="g" style="margin-top:12px">
+<div><label for="producto">Nombre del producto</label><input id="producto" required></div>
+<div><label for="marca">Nombre de la marca</label><input id="marca"></div>
+<div><label for="correo">Correo electrónico</label><input id="correo" type="email" required></div>
+<div><label for="tipo">Tipo de producto</label>
+<input id="tipo" list="tipos" required placeholder="Escribe el tipo de producto">
+<datalist id="tipos"><option value="Masa o mezcla"><option value="Galleta o pan"><option value="Pastel o postre"><option value="Salsa o aderezo"><option value="Bebida"><option value="Botana"><option value="Mermelada o conserva"><option value="Polvo para preparar"></datalist></div>
+<div><label for="neto">Contenido neto del envase</label><div class="pair"><input id="neto" type="number" min="0" step="any" inputmode="decimal" required><select id="netoU"><option>gramos</option><option>kilogramos</option><option>mililitros</option><option>litros</option></select></div></div>
+<div><label for="porcion">Porción del producto</label><div class="pair"><input id="porcion" type="number" min="0" step="any" inputmode="decimal" required><select id="porcionU"><option>gramos</option><option>kilogramos</option><option>mililitros</option><option>litros</option></select></div></div>
+<div><label for="largo">Largo de la cara principal del empaque (cm)</label><input id="largo" type="number" min="0" step="any" inputmode="decimal"></div>
+<div><label for="ancho">Ancho de la cara principal del empaque (cm)</label><input id="ancho" type="number" min="0" step="any" inputmode="decimal"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Ingredientes</h2>
+<p class="hint">Anota todos los ingredientes en gramos, mililitros, kilogramos o litros.
+Si usas un ingrediente industrializado, anota su marca y adjunta una foto de su tabla nutrimental (la que viene en la etiqueta del empaque).</p>
+<div id="ing"></div>
+<button type="button" id="addIng">Agregar ingrediente</button>
+</section>
+
+<section class="card">
+<h2>Preparación y cocción</h2>
+<label class="chk"><input type="checkbox" id="cocina"> Mi producto se cocina, hornea o procesa antes de empacarse</label>
+<p class="hint why">¿Por qué lo pedimos? Al cocinar o hornear, el producto pierde agua y pesa menos, pero conserva las mismas calorías, azúcares, grasas y sodio. Por eso sus valores por cada 100 g suben. Si la tabla se calcula con el peso de los ingredientes y no con el peso real del producto terminado, podría mostrar menos de lo que realmente contiene e incluso omitir un sello de advertencia que sí corresponde. Márcalo solo si tu producto se cocina o procesa antes de empacarse.</p>
+<div class="sub" id="subCocina"><div class="g">
+<div><label for="pesoAntes">Peso de toda la mezcla antes de cocinar (g)</label><input id="pesoAntes" type="number" min="0" step="any" inputmode="decimal"></div>
+<div><label for="pesoDespues">Peso del producto ya cocinado (g)</label><input id="pesoDespues" type="number" min="0" step="any" inputmode="decimal"></div></div></div>
+<div style="height:14px"></div>
+<label class="chk"><input type="checkbox" id="prepara"> Mi producto requiere una preparación antes de consumirse (por ejemplo, agregarle leche o chispas)</label>
+<p class="hint why">¿Por qué lo pedimos? Si tu cliente debe agregar algo para consumirlo (leche, agua, chispas), con esos ingredientes podemos calcular también la información del producto ya preparado, tal como lo consumirá. Si tu producto se vende listo para consumir, deja esta casilla sin marcar.</p>
+<div class="sub" id="subPrepara">
+<p class="hint">Anota solo lo que se agrega al producto para consumirlo. Si no aplica, omite esta sección.</p>
+<div id="ext"></div>
+<button type="button" id="addExt">Agregar ingrediente extra</button></div>
+</section>
+
+<section class="card">
+<h2>Comentarios</h2>
+<label for="notas">¿Algo más que debamos saber? (opcional)</label>
+<textarea id="notas" rows="3"></textarea>
+<div style="height:14px"></div>
+<label class="chk"><input type="checkbox" id="acepto" required> Confirmo que la información es verdadera y acepto el aviso de privacidad. Mi receta se usará únicamente para elaborar mi tabla nutrimental.</label>
+</section>
+
+<input id="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<button class="primary" type="submit">Enviar solicitud</button>
+<div id="msg" role="alert"></div>
+<p class="note">Los resultados son estimaciones calculadas con los datos que proporcionas. La tabla y los sellos dependen de que la información capturada sea correcta.</p>
+</form>
+</main>
+<script>
+/* ====== CONFIGURA AQUÍ ======
+   ENDPOINT: dirección de tu servicio de formularios (por ejemplo Formspree o Web3Forms).
+   MAIL_TO: correo donde se reciben las solicitudes. Si ENDPOINT está vacío, el botón abre el correo del usuario con los datos. */
+var ENDPOINT='';
+var MAIL_TO='ingeniaalimentosmx@gmail.com';
+var SUPABASE_URL='';
+var SUPABASE_KEY='';
+
+var $=function(id){return document.getElementById(id)};
+function rowHtml(){return '<div class="row"><div class="n"><label>Ingrediente</label><input data-f="n"></div>'+
+'<div><label>Cantidad</label><input data-f="q" type="number" min="0" step="any" inputmode="decimal"></div>'+
+'<div><label>Unidad</label><select data-f="u"><option>gramos</option><option>mililitros</option><option>kilogramos</option><option>litros</option></select></div>'+
+'<div class="b"><label>Marca (si es industrializado)</label><input data-f="b"></div>'+
+'<div class="ph"><label>Foto de la tabla nutrimental</label><input data-f="p" type="file" accept="image/*" multiple></div>'+
+'<div class="x"><button type="button" class="link">Quitar</button></div></div>'}
+function addRow(id,n){for(var i=0;i<n;i++)$(id).insertAdjacentHTML('beforeend',rowHtml())}
+addRow('ing',5);addRow('ext',3);
+$('addIng').onclick=function(){addRow('ing',1)};
+$('addExt').onclick=function(){addRow('ext',1)};
+document.addEventListener('click',function(e){if(e.target.classList.contains('link')){e.target.closest('.row').remove()}});
+$('cocina').onchange=function(){$('subCocina').classList.toggle('on',this.checked)};
+$('prepara').onchange=function(){$('subPrepara').classList.toggle('on',this.checked)};
+
+function rows(id){var out=[];document.querySelectorAll('#'+id+' .row').forEach(function(r){
+ var g=function(k){return r.querySelector('[data-f="'+k+'"]').value.trim()};
+ if(g('n')||g('q'))out.push({n:g('n'),q:g('q'),u:g('u'),b:g('b'),p:r.querySelector('[data-f="p"]').files})});return out}
+function list(a){return a.map(function(r,i){return (i+1)+'. '+r.n+' - '+r.q+' '+r.u+(r.b?' (marca: '+r.b+')':'')+(r.p&&r.p.length?' [foto: '+Array.prototype.map.call(r.p,function(f){return f.name}).join(', ')+']':'')}).join('\n')}
+function show(t,k){var m=$('msg');m.textContent=t;m.className=k}
+
+$('f').addEventListener('submit',function(e){
+ e.preventDefault();
+ var req=['producto','correo','tipo','neto','porcion'];
+ for(var i=0;i<req.length;i++){var el=$(req[i]);if(!el.value.trim()||(el.type==='email'&&!/^\S+@\S+\.\S+$/.test(el.value))){el.focus();return show('Revisa el campo: '+(el.previousElementSibling?el.previousElementSibling.textContent:req[i])+'.','err')}}
+ var ing=rows('ing');
+ if(!ing.length){return show('Agrega al menos un ingrediente.','err')}
+ for(var j=0;j<ing.length;j++){if(!ing[j].n||!(+ing[j].q>0)){return show('Cada ingrediente necesita nombre y una cantidad mayor a cero (fila '+(j+1)+').','err')}}
+ var ext=$('prepara').checked?rows('ext'):[];
+ for(var k=0;k<ext.length;k++){if(!ext[k].n||!(+ext[k].q>0)){return show('Cada ingrediente extra necesita nombre y cantidad (fila '+(k+1)+').','err')}}
+ if($('cocina').checked&&(!(+$('pesoAntes').value>0)||!(+$('pesoDespues').value>0))){return show('Anota el peso antes y después de cocinar.','err')}
+ if(!$('acepto').checked){return show('Debes aceptar el aviso de privacidad.','err')}
+ var all=ing.concat(ext),files=[];
+ all.forEach(function(r,ix){Array.prototype.forEach.call(r.p||[],function(f){files.push({f:f,k:'foto_'+(ix+1)+'_'+r.n.replace(/\W+/g,'_')})})});
+ for(var m=0;m<files.length;m++){
+  if(files[m].f.type.indexOf('image/')!==0){return show('Solo se aceptan fotos (imágenes): '+files[m].f.name,'err')}
+  if(files[m].f.size>8*1024*1024){return show('La foto '+files[m].f.name+' pesa más de 8 MB. Reduce su tamaño e inténtalo de nuevo.','err')}
+ }
+ var data={
+  producto:$('producto').value,marca:$('marca').value,correo:$('correo').value,tipo:$('tipo').value,
+  contenido_neto:$('neto').value+' '+$('netoU').value,porcion:$('porcion').value+' '+$('porcionU').value,
+  empaque_cm:$('largo').value+' x '+$('ancho').value,
+  ingredientes:list(ing),
+  cocinado:$('cocina').checked?('Antes: '+$('pesoAntes').value+' g / Después: '+$('pesoDespues').value+' g'):'No',
+  ingredientes_extra:ext.length?list(ext):'No aplica',
+  notas:$('notas').value
+ };
+ if(SUPABASE_URL){
+  if($('web').value){return}
+  show('Enviando…','ok');
+  var folder=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);
+  var H={apikey:SUPABASE_KEY},paths=[];if(SUPABASE_KEY.indexOf('eyJ')===0){H.Authorization='Bearer '+SUPABASE_KEY}
+  Promise.all(files.map(function(x){
+   var path=folder+'/'+x.k+'_'+x.f.name.replace(/[^\w.\-]+/g,'_');paths.push(path);
+   return fetch(SUPABASE_URL+'/storage/v1/object/fotos/'+path,{method:'POST',headers:Object.assign({'Content-Type':x.f.type},H),body:x.f}).then(function(r){if(!r.ok)throw 0})}))
+  .then(function(){data.fotos=paths;return fetch(SUPABASE_URL+'/rest/v1/solicitudes',{method:'POST',headers:Object.assign({'Content-Type':'application/json',Prefer:'return=minimal'},H),body:JSON.stringify({producto:data.producto,correo:data.correo,datos:data})})})
+  .then(function(r){if(!r.ok)throw 0;show('Listo, recibimos tu solicitud. Te escribiremos al correo que indicaste.','ok');$('f').reset();$('subCocina').classList.remove('on');$('subPrepara').classList.remove('on')})
+  .catch(function(){show('No se pudo enviar. Intenta de nuevo en unos minutos.','err')});
+  return;
+ }
+ if(ENDPOINT){
+  show('Enviando…','ok');
+  var fd=new FormData();Object.keys(data).forEach(function(k){fd.append(k,data[k])});files.forEach(function(x){fd.append(x.k,x.f,x.f.name)});
+  fetch(ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:fd})
+  .then(function(r){if(!r.ok)throw 0;show('Listo, recibimos tu solicitud. Te escribiremos al correo que indicaste.','ok');$('f').reset();$('subCocina').classList.remove('on');$('subPrepara').classList.remove('on')})
+  .catch(function(){show('No se pudo enviar. Intenta de nuevo en unos minutos.','err')});
+ }else if(MAIL_TO.indexOf('TU_CORREO')<0){
+  var body=Object.keys(data).map(function(k){return k.replace(/_/g,' ').toUpperCase()+':\n'+data[k]}).join('\n\n');
+  location.href='mailto:'+MAIL_TO+'?subject='+encodeURIComponent('Solicitud de tabla nutrimental: '+data.producto)+'&body='+encodeURIComponent(body);
+  show(files.length?'Se abrió tu correo con los datos. Adjunta ahí las fotos de las tablas nutrimentales y presiona enviar para terminar.':'Se abrió tu correo con los datos. Presiona enviar para terminar.','ok');
+ }else{
+  show('El formulario aún no está conectado. Configura ENDPOINT o MAIL_TO al inicio del código.','err');
+ }
+});
+</script>
+</body>
+</html>

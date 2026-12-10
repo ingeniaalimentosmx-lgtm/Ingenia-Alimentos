@@ -27,14 +27,18 @@ summary b{font-size:1.02rem}
 dl{margin:10px 0}dt{font-size:.8rem;color:var(--muted);margin-top:8px}dd{margin:0;white-space:pre-wrap}
 .g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .err{color:var(--bad);font-size:.9rem;margin-top:8px}
-.fotos a{display:inline-block;margin:4px 10px 0 0}
+.fotos{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.fotos figure{margin:0;max-width:260px}
+.fotos img{display:block;max-width:100%;max-height:260px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.fotos figcaption{font-size:.8rem;color:var(--muted);margin-top:3px;word-break:break-all}
+.fotos a{color:var(--accent)}
 </style>
 </head>
 <body>
 <main>
 <div id="login" class="card" style="max-width:380px;margin:40px auto">
 <h1>Acceso para asesores</h1>
-<form id="lf"><label for="mail">Correo</label><input id="mail" type="email" required autocomplete="username">
+<form id="lf" onsubmit="return false"><label for="mail">Correo</label><input id="mail" type="email" required autocomplete="username">
 <label for="pw">Contraseña</label><input id="pw" type="password" required autocomplete="current-password">
 <p id="lmsg" class="err" role="alert"></p><button class="p" type="submit" style="width:100%;margin-top:10px">Entrar</button></form>
 </div>
@@ -46,20 +50,21 @@ dl{margin:10px 0}dt{font-size:.8rem;color:var(--muted);margin-top:8px}dd{margin:
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-var SUPABASE_URL='';
-var SUPABASE_KEY='';
+var SUPABASE_URL='https://upauawhstsdslqyrinnv.supabase.co';
+var SUPABASE_KEY='sb_publishable_zW4gYObbIHP-di9Eo--Ypg_i38k7O2w';
 
 var $=function(id){return document.getElementById(id)};
 var E={nueva:'Nueva',en_proceso:'En proceso',entregada:'Entregada'};
 var L=[['producto','Producto'],['marca','Marca'],['correo','Correo del cliente'],['tipo','Tipo'],['contenido_neto','Contenido neto'],['porcion','Porción'],['empaque_cm','Cara principal del empaque (cm)'],['ingredientes','Ingredientes'],['cocinado','Cocción'],['ingredientes_extra','Ingredientes extra'],['notas','Comentarios del cliente']];
-function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML}
+function esc(t){return (t==null?'':String(t)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 var sb,me=null,asesores=[];
 if(!SUPABASE_URL||!SUPABASE_KEY){$('lmsg').textContent='Falta configurar SUPABASE_URL y SUPABASE_KEY en este archivo.'}
-else{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);cargar()}
+else if(typeof supabase==='undefined'){$('lmsg').textContent='No se pudo cargar la conexión con Supabase. Revisa tu internet o desactiva bloqueadores de anuncios para esta página.'}
+else{try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);cargar().catch(function(err){$('lmsg').textContent='Error al conectar: '+err.message})}catch(err){$('lmsg').textContent='Error de configuración: '+err.message}}
 
 $('lf').addEventListener('submit',function(e){e.preventDefault();if(!sb)return;
  sb.auth.signInWithPassword({email:$('mail').value,password:$('pw').value}).then(function(r){
-  if(r.error){$('lmsg').textContent='Correo o contraseña incorrectos.'}else{$('pw').value='';cargar()}})});
+  if(r.error){$('lmsg').textContent='No se pudo entrar: '+r.error.message}else{$('pw').value='';cargar()}})});
 $('salir').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
 $('fe').onchange=function(){lista()};
 
@@ -87,8 +92,11 @@ async function lista(){
   '<label>Notas internas</label><textarea data-k="notas" rows="3">'+esc(s.notas)+'</textarea><p class="err" data-m></p><button class="p" type="button" data-save style="margin-top:10px">Guardar cambios</button></div></details>'}).join('');
  box.querySelectorAll('details').forEach(function(el){
   el.addEventListener('toggle',function(){if(!el.open||el.dataset.ok)return;el.dataset.ok=1;
-   var fs=el.querySelector('.fotos'),paths=JSON.parse(el.dataset.fotos);
-   paths.forEach(function(p,i){sb.storage.from('fotos').createSignedUrl(p,3600).then(function(u){if(u.data){fs.insertAdjacentHTML('beforeend','<a href="'+esc(u.data.signedUrl)+'" target="_blank" rel="noopener">Foto '+(i+1)+'</a>')}})})});
+   var fs=el.querySelector('.fotos'),paths;
+   try{paths=JSON.parse(el.dataset.fotos)}catch(x){paths=[]}
+   paths.forEach(function(p,i){var nom=p.split('/').pop();sb.storage.from('fotos').createSignedUrl(p,3600).then(function(u){
+    if(u.data&&u.data.signedUrl){fs.insertAdjacentHTML('beforeend','<figure><a href="'+esc(u.data.signedUrl)+'" target="_blank" rel="noopener"><img src="'+esc(u.data.signedUrl)+'" alt="Foto '+(i+1)+': '+esc(nom)+'" loading="lazy"></a><figcaption>'+esc(nom)+' (clic para ampliar)</figcaption></figure>')}
+    else{fs.insertAdjacentHTML('beforeend','<p class="err">No se pudo cargar la foto '+(i+1)+': '+esc(u.error?u.error.message:'sin permiso')+'</p>')}})})});
   el.querySelector('[data-save]').onclick=function(){
    var c={estado:el.querySelector('[data-k=estado]').value,notas:el.querySelector('[data-k=notas]').value},as=el.querySelector('[data-k=asesor]');
    if(as)c.asesor_id=as.value||null;

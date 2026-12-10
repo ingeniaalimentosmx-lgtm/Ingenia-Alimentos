@@ -2,140 +2,230 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Costeo de recetas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingenia Alimentos | Costos y tabla nutrimental para tu negocio de alimentos</title>
+<meta name="description" content="Calcula el costo de tus recetas, solicita tu tabla nutrimental y agenda una asesoría con nuestro equipo de especialistas.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a1a33'/%3E%3Cline x1='16' y1='29' x2='16' y2='10' stroke='%233b82f6' stroke-width='1.6' stroke-linecap='round'/%3E%3Cellipse cx='12.6' cy='24' rx='1.9' ry='3.6' transform='rotate(-28 12.6 24)' fill='%233b82f6'/%3E%3Cellipse cx='19.4' cy='24' rx='1.9' ry='3.6' transform='rotate(28 19.4 24)' fill='%233b82f6'/%3E%3Cellipse cx='12.6' cy='18.5' rx='1.9' ry='3.6' transform='rotate(-28 12.6 18.5)' fill='%233b82f6'/%3E%3Cellipse cx='19.4' cy='18.5' rx='1.9' ry='3.6' transform='rotate(28 19.4 18.5)' fill='%233b82f6'/%3E%3Cellipse cx='12.6' cy='13' rx='1.9' ry='3.6' transform='rotate(-28 12.6 13)' fill='%233b82f6'/%3E%3Cellipse cx='19.4' cy='13' rx='1.9' ry='3.6' transform='rotate(28 19.4 13)' fill='%233b82f6'/%3E%3Cellipse cx='16' cy='7' rx='1.9' ry='3.6' fill='%233b82f6'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f6f4;--surface:#fff;--ink:#17261f;--muted:#5d6e65;--line:#d5dfd9;--accent:#0f6b57;--accent-ink:#fff;--hl:#f6c945;--hl-ink:#2b2200;--bad:#b3261e;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a16;--surface:#17251f;--ink:#e8f1ec;--muted:#9bb0a5;--line:#2a3d34;--accent:#4fc3a1;--accent-ink:#06241a;--hl:#f6c945;--hl-ink:#2b2200;--bad:#ff8a80;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#101a16;--surface:#17251f;--ink:#e8f1ec;--muted:#9bb0a5;--line:#2a3d34;--accent:#4fc3a1;--accent-ink:#06241a;--hl:#f6c945;--hl-ink:#2b2200;--bad:#ff8a80;color-scheme:dark}
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
-main{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
-.lead{color:var(--muted);margin:0 0 20px;max-width:60ch}
-.grid{display:grid;gap:16px;grid-template-columns:1fr}
-@media(min-width:900px){.grid{grid-template-columns:1fr 340px;align-items:start}.side{position:sticky;top:16px}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-h2{font-size:1.05rem;margin:0 0 12px;font-weight:600}
-label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:3px}
-input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 9px;min-height:40px}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.f{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.ing{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px;grid-template-columns:repeat(6,1fr)}
-.ing .n{grid-column:1/-1}
-.ing .q{grid-column:span 3}.ing .pp{grid-column:span 3}.ing .pq{grid-column:span 3}.ing .m{grid-column:span 3}
-.ing .foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem}
-@media(min-width:640px){.ing{grid-template-columns:2.2fr 1fr .9fr 1fr 1fr .8fr}.ing .n,.ing .q,.ing .pp,.ing .pq,.ing .m{grid-column:auto}.ing .n{grid-column:1/-1}}
-.cost{font-weight:600}.err{color:var(--bad);font-size:.82rem}
-button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;min-height:40px}
-button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
-button.link{border:0;background:none;color:var(--bad);padding:4px 8px;min-height:32px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.price{background:var(--hl);color:var(--hl-ink);border-radius:10px;padding:16px;margin-bottom:12px}
-.price small{display:block;font-size:.85rem}
-.price strong{font-size:2.4rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
-dt{color:var(--muted)}dd{margin:0;font-weight:600;text-align:right}
-.note{font-size:.8rem;color:var(--muted);margin-top:12px}
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#0a1a33;--muted:#58698a;--line:#d6dfee;--accent:#2563eb;--accent-ink:#fff;--hl:#3b82f6;--hl-ink:#0a1a33;--deep:#0a1a33;--deep-ink:#eaf1fb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1424;--surface:#101e36;--ink:#e6eefb;--muted:#9fb3d4;--line:#243656;--accent:#60a5fa;--accent-ink:#06142b;--deep:#071122;--deep-ink:#eaf1fb;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.brand{font-weight:800;font-size:1.2rem;letter-spacing:-.02em;text-decoration:none;display:inline-flex;align-items:center;gap:9px}
+.brand svg{flex:none}
+.brand span{color:var(--accent)}
+.links{display:flex;gap:20px;font-size:.95rem}
+.links a{text-decoration:none;color:var(--muted)}
+.links a:hover{color:var(--ink)}
+@media(max-width:640px){.links{display:none}}
+.hero{background:var(--deep);color:var(--deep-ink);padding:8px 0 56px}
+.hero nav .brand,.hero nav .links a{color:var(--deep-ink)}
+.hero nav .brand span{color:var(--hl)}
+.hero .grid{display:grid;gap:36px;grid-template-columns:1fr;align-items:center;padding-top:32px}
+@media(min-width:860px){.hero .grid{grid-template-columns:1.25fr 1fr}}
+h1{font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:0 0 16px}
+h1 em{font-style:normal;color:var(--hl)}
+.hero p{font-size:1.1rem;max-width:52ch;margin:0 0 26px;opacity:.9}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:8px;border:2px solid transparent}
+.btn.p{background:var(--hl);color:var(--hl-ink)}
+.btn.s{border-color:var(--deep-ink);color:var(--deep-ink)}
+.btn:hover{filter:brightness(1.07)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.demo{background:var(--surface);color:var(--ink);border-radius:12px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.demo small{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.demo .r{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:.95rem}
+.demo .r b{font-weight:600}
+.demo .big{background:var(--hl);color:var(--hl-ink);border-radius:8px;padding:12px 14px;margin:12px 0 4px}
+.demo .big strong{font-size:1.9rem;font-weight:800;display:block;line-height:1.1}
+.car{position:relative;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;background:var(--surface)}
+.track{display:flex;transition:transform .45s ease}
+.slide{min-width:100%;flex:none}
+.slide .demo{box-shadow:none;border-radius:0;height:100%;min-height:310px}
+.slide.img{display:flex}
+.slide.img img{width:100%;height:100%;min-height:310px;object-fit:cover;display:block}
+.ctl{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:14px}
+.ctl button{width:38px;height:38px;border-radius:50%;border:2px solid var(--deep-ink);background:transparent;color:var(--deep-ink);font-size:1.3rem;line-height:1;cursor:pointer}
+.ctl button:hover{background:var(--hl);color:var(--hl-ink);border-color:var(--hl)}
+.ctl button:focus-visible,.dots button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.dots{display:flex;gap:8px}
+.dots button{width:11px;height:11px;border-radius:50%;border:0;padding:0;background:var(--deep-ink);opacity:.4;cursor:pointer}
+.dots button[aria-current="true"]{opacity:1;background:var(--hl)}
+.demo h4{margin:0 0 8px;font-size:1.05rem}
+@media(prefers-reduced-motion:reduce){.track{transition:none}}
+section.s{padding:56px 0}
+h2{font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:var(--muted);max-width:60ch;margin:0 0 28px}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column}
+.card h3{margin:0 0 8px;font-size:1.2rem}
+.card p{margin:0 0 18px;color:var(--muted);flex:1}
+.card .tag{font-size:.75rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.card a.btn{background:var(--accent);color:var(--accent-ink);text-align:center}
+.steps{counter-reset:s;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.step{border-top:3px solid var(--accent);padding-top:14px}
+.step::before{counter-increment:s;content:"0" counter(s);font-weight:800;font-size:1.6rem;color:var(--accent)}
+.step h3{margin:4px 0 6px;font-size:1.1rem}
+.step p{margin:0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1px solid var(--line);background:var(--surface);padding:9px 16px;border-radius:999px;font-weight:600}
+.band{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.about{display:grid;gap:24px;grid-template-columns:1fr}
+@media(min-width:760px){.about{grid-template-columns:1fr 1.4fr}}
+.contact{background:var(--deep);color:var(--deep-ink);border-radius:14px;padding:32px;display:grid;gap:12px}
+.contact h2{margin:0}
+.contact p{margin:0;opacity:.9}
+.contact .btn.p{justify-self:start}
+footer{padding:28px 0 44px;color:var(--muted);font-size:.85rem}
 </style>
 </head>
 <body>
-<main>
-<h1>Costeo de recetas</h1>
-<p class="lead">Captura lo que compras y lo que usas. Obtén el costo por pieza, el precio sugerido y tu ganancia real.</p>
+
+<header class="hero">
+<div class="wrap">
+<nav>
+<a class="brand" href="#"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><line x1="16" y1="29" x2="16" y2="10" stroke="#3b82f6" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12.6" cy="24" rx="1.9" ry="3.6" transform="rotate(-28 12.6 24)" fill="#3b82f6"/><ellipse cx="19.4" cy="24" rx="1.9" ry="3.6" transform="rotate(28 19.4 24)" fill="#3b82f6"/><ellipse cx="12.6" cy="18.5" rx="1.9" ry="3.6" transform="rotate(-28 12.6 18.5)" fill="#3b82f6"/><ellipse cx="19.4" cy="18.5" rx="1.9" ry="3.6" transform="rotate(28 19.4 18.5)" fill="#3b82f6"/><ellipse cx="12.6" cy="13" rx="1.9" ry="3.6" transform="rotate(-28 12.6 13)" fill="#3b82f6"/><ellipse cx="19.4" cy="13" rx="1.9" ry="3.6" transform="rotate(28 19.4 13)" fill="#3b82f6"/><ellipse cx="16" cy="7" rx="1.9" ry="3.6" fill="#3b82f6"/></svg><span style="color:inherit">Ingenia<span style="color:var(--hl)">.</span> Alimentos</span></a>
+<div class="links"><a href="#servicios">Servicios</a><a href="#como">Cómo funciona</a><a href="#nosotros">Quiénes somos</a><a href="#contacto">Contacto</a></div>
+</nav>
 <div class="grid">
 <div>
-<section class="card"><h2>Tu producto</h2>
-<div class="f">
-<div><label for="name">Nombre del producto</label><input id="name" data-g="name"></div>
-<div><label for="yield">Piezas o porciones que rinde la receta</label><input id="yield" data-g="yield" type="number" inputmode="decimal" min="1" step="any"></div>
-</div></section>
-<section class="card"><h2>Ingredientes</h2>
-<div id="rows"></div>
-<div class="bar"><button class="primary" id="add">Agregar ingrediente</button><button id="clear">Empezar en blanco</button></div>
-<p class="note">Merma: porcentaje que se pierde al preparar (cáscara, cocción, desperdicio). Se suma al costo.</p>
+<h1>Tu negocio de alimentos, <em>con los números claros.</em></h1>
+<p>Calcula el costo real de tus recetas, obtén tu tabla nutrimental con sellos de advertencia y resuelve tus dudas con nuestro equipo de especialistas en alimentos. Todo en un solo lugar.</p>
+<div class="cta">
+<a class="btn p" href="costeo.html">Calcular mis costos</a>
+<a class="btn s" href="formulario.html">Solicitar mi tabla nutrimental</a>
+</div>
+</div>
+<div>
+<div class="car" role="region" aria-roledescription="carrusel" aria-label="Ejemplos de nuestros trabajos">
+<div class="track" id="track">
+<!-- PARA AGREGAR UNA IMAGEN: copia la línea siguiente dentro de este bloque, sube la imagen a una carpeta "imagenes" de tu repositorio y cambia el nombre del archivo.
+<div class="slide img"><img src="imagenes/ejemplo.jpg" alt="Describe aquí la imagen"></div> -->
+<div class="slide"><div class="demo">
+<small>Ejemplo · Calculadora de costos</small>
+<div class="big"><small style="color:inherit;opacity:.8">Precio sugerido por pieza</small><strong>$39.57</strong></div>
+<div class="r"><span>Costo de ingredientes</span><b>$128.27</b></div>
+<div class="r"><span>Costo por pieza</span><b>$15.83</b></div>
+<div class="r"><span>Ganancia por pieza</span><b>$23.74</b></div>
+</div></div>
+<div class="slide"><div class="demo">
+<small>Ejemplo ilustrativo · Tabla nutrimental</small>
+<h4 style="margin-top:10px">Información nutrimental</h4>
+<div class="r"><span>Tamaño de porción</span><b>30 g</b></div>
+<div class="r"><span>Contenido energético</span><b>130 kcal</b></div>
+<div class="r"><span>Proteínas</span><b>2 g</b></div>
+<div class="r"><span>Grasas totales</span><b>5 g</b></div>
+<div class="r"><span>Hidratos de carbono</span><b>19 g</b></div>
+<div class="r"><span>Sodio</span><b>90 mg</b></div>
+</div></div>
+<div class="slide"><div class="demo">
+<small>Ejemplo ilustrativo · Ficha técnica</small>
+<h4 style="margin-top:10px">Galleta de avena</h4>
+<div class="r"><span>Presentación</span><b>Bolsa de 250 g</b></div>
+<div class="r"><span>Almacenamiento</span><b>Lugar fresco y seco</b></div>
+<div class="r"><span>Vida útil</span><b>Por definir</b></div>
+<div class="r"><span>Alérgenos</span><b>Por definir</b></div>
+</div></div>
+</div>
+</div>
+<div class="ctl"><button type="button" id="prev" aria-label="Ejemplo anterior">&#8249;</button><div class="dots" id="dots"></div><button type="button" id="next" aria-label="Ejemplo siguiente">&#8250;</button></div>
+</div>
+</div>
+</div>
+</header>
+
+<section class="s" id="servicios">
+<div class="wrap">
+<h2>Lo que puedes hacer aquí</h2>
+<p class="sub">Herramientas pensadas para quien está empezando, claras y fáciles de usar.</p>
+<div class="cards">
+<div class="card"><div class="tag">Herramienta</div><h3>Costos y rendimientos</h3><p>Captura tus ingredientes, la merma y el empaque. Obtén el costo por pieza, el precio sugerido y tu margen de ganancia.</p><a class="btn" href="costeo.html">Abrir calculadora</a></div>
+<div class="card"><div class="tag">Servicio</div><h3>Tabla nutrimental y sellos</h3><p>Llena un formulario con los ingredientes de tu producto y recibe tu tabla nutrimental y la revisión de sellos de advertencia.</p><a class="btn" href="formulario.html">Llenar formulario</a></div>
+<div class="card"><div class="tag">Servicio</div><h3>Fichas técnicas</h3><p>Documento con la información técnica de tu producto: ingredientes, presentación, almacenamiento y vida útil. Cuéntanos de tu producto y te ayudamos a prepararla.</p><a class="btn" href="#contacto" data-msg="Hola, me gustaría generar la ficha técnica de mi producto.">Generar ficha técnica</a></div>
+<div class="card"><div class="tag">Servicio</div><h3>Estandarización de recetas</h3><p>Convierte tu receta en un procedimiento claro y repetible, con cantidades, pasos y rendimientos, para que cada lote salga igual.</p><a class="btn" href="#contacto" data-msg="Hola, me gustaría estandarizar una de mis recetas.">Estandarizar receta</a></div>
+<div class="card"><div class="tag">Asesoría</div><h3>Consultoría 1 a 1</h3><p>Mejora de procesos, control de calidad y vida útil, por videollamada o de forma presencial.</p><a class="btn" id="aseLink" href="#contacto">Agendar asesoría</a></div>
+</div>
+</div>
 </section>
-<section class="card"><h2>Otros costos y ganancia</h2>
-<div class="f">
-<div><label for="pack">Empaque por pieza ($)</label><input id="pack" data-g="pack" type="number" inputmode="decimal" min="0" step="any"></div>
-<div><label for="over">Mano de obra y gastos (% sobre ingredientes)</label><input id="over" data-g="over" type="number" inputmode="decimal" min="0" step="any"></div>
-<div><label for="margin">Margen de ganancia deseado (%)</label><input id="margin" data-g="margin" type="number" inputmode="decimal" min="0" max="95" step="any"></div>
-<div><label for="cur">Precio al que vendes hoy ($, opcional)</label><input id="cur" data-g="cur" type="number" inputmode="decimal" min="0" step="any"></div>
-</div></section>
+
+<section class="s band" id="como">
+<div class="wrap">
+<h2>Cómo funciona</h2>
+<p class="sub">Tres pasos, sin trámites largos.</p>
+<div class="steps">
+<div class="step"><h3>Elige lo que necesitas</h3><p>Empieza con la calculadora de costos o solicita tu tabla nutrimental.</p></div>
+<div class="step"><h3>Captura tu información</h3><p>Anota tus ingredientes y cantidades. Si tienes dudas, pídenos ayuda.</p></div>
+<div class="step"><h3>Recibe tus resultados</h3><p>Obtén tus números claros y, si lo necesitas, una asesoría para aplicarlos.</p></div>
 </div>
-<aside class="side" aria-live="polite">
-<div class="price"><small>Precio sugerido por pieza</small><strong id="rPrice">—</strong></div>
-<section class="card"><h2>Resumen</h2><dl>
-<div><dt>Costo de ingredientes</dt><dd id="rIng"></dd></div>
-<div><dt>Mano de obra y gastos</dt><dd id="rOver"></dd></div>
-<div><dt>Empaque total</dt><dd id="rPack"></dd></div>
-<div><dt>Costo de la receta</dt><dd id="rBatch"></dd></div>
-<div><dt>Costo por pieza</dt><dd id="rUnit"></dd></div>
-<div><dt>Ganancia por pieza</dt><dd id="rProfit"></dd></div>
-<div><dt>Ganancia por receta</dt><dd id="rProfitB"></dd></div>
-<div><dt>Tu margen con el precio actual</dt><dd id="rReal">—</dd></div>
-</dl>
-<p class="note">Cálculo estimado con los datos que capturas. El precio de venta final depende también de tu mercado y de impuestos aplicables.</p></section>
-</aside>
 </div>
-</main>
+</section>
+
+<section class="s">
+<div class="wrap">
+<h2>Para quién es</h2>
+<p class="sub">Para cualquier negocio que prepare o venda alimentos.</p>
+<div class="chips"><span class="chip">Emprendedores de alimentos</span><span class="chip">Panaderías</span><span class="chip">Reposterías</span><span class="chip">Productores artesanales</span></div>
+</div>
+</section>
+
+<section class="s band" id="nosotros">
+<div class="wrap about">
+<div><h2>Quiénes somos</h2></div>
+<div>
+<p style="margin:0 0 12px"><strong>Ingenia Alimentos</strong>, la mejor opción para expandir tus ideas.</p>
+<p style="margin:0;color:var(--muted)">Ayudamos a emprendedores de alimentos a entender sus costos, mejorar sus procesos, alargar la vida útil de sus productos y cumplir con el etiquetado. Creamos esta plataforma para que cualquier persona pueda hacerlo de forma práctica y sencilla.</p>
+</div>
+</div>
+</section>
+
+<section class="s" id="contacto">
+<div class="wrap">
+<div class="contact">
+<h2>¿Tienes una duda o quieres empezar?</h2>
+<p>Escríbenos y te orientamos sobre cuál herramienta o servicio te conviene.</p>
+<a class="btn p" id="wa" href="#">Escribir por WhatsApp</a>
+<p>Correo: <a id="mail" href="#">tu correo</a></p>
+</div>
+</div>
+</section>
+
+<footer>
+<div class="wrap">© <span id="y"></span> Ingenia Alimentos. Los resultados de las herramientas son estimaciones calculadas con los datos que captura cada usuario y no sustituyen una revisión formal.</div>
+</footer>
+
 <script>
-var U={g:['m',1],kg:['m',1000],ml:['v',1],l:['v',1000],pza:['c',1]};
-var KEY='costeo-v1';
-var ex={name:'Brownies',yield:12,pack:3,over:20,margin:60,cur:'',rows:[
-{n:'Harina',q:150,u:'g',pp:24,pq:1,pu:'kg',m:0},
-{n:'Azúcar',q:200,u:'g',pp:30,pq:1,pu:'kg',m:0},
-{n:'Mantequilla',q:150,u:'g',pp:48,pq:225,pu:'g',m:0},
-{n:'Chocolate amargo',q:200,u:'g',pp:70,pq:200,pu:'g',m:0},
-{n:'Huevo',q:4,u:'pza',pp:50,pq:12,pu:'pza',m:0}]};
-var S;
-try{var sv=localStorage.getItem(KEY);S=sv?JSON.parse(sv):null}catch(e){S=null}
-if(!S||!Array.isArray(S.rows))S=JSON.parse(JSON.stringify(ex));
-var $=function(id){return document.getElementById(id)};
-var fmt=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function opts(sel){return Object.keys(U).map(function(k){return '<option'+(k===sel?' selected':'')+'>'+k+'</option>'}).join('')}
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
-function rowCost(r){var a=U[r.u],b=U[r.pu];
- if(!(r.pq>0)||!(r.pp>0)||!(r.q>0))return{c:0};
- if(a[0]!==b[0])return{c:0,err:true};
- return{c:(r.q*a[1])/(r.pq*b[1])*r.pp/(1-Math.min(+r.m||0,95)/100)}}
-function renderRows(){
- $('rows').innerHTML=S.rows.map(function(r,i){return '<div class="ing">'+
- '<div class="n"><label>Ingrediente</label><input data-i="'+i+'" data-k="n" value="'+esc(r.n)+'"></div>'+
- '<div class="q"><label>Cantidad que usas</label><input data-i="'+i+'" data-k="q" type="number" inputmode="decimal" min="0" step="any" value="'+esc(r.q)+'"></div>'+
- '<div><label>Unidad</label><select data-i="'+i+'" data-k="u">'+opts(r.u)+'</select></div>'+
- '<div class="pp"><label>Precio de compra ($)</label><input data-i="'+i+'" data-k="pp" type="number" inputmode="decimal" min="0" step="any" value="'+esc(r.pp)+'"></div>'+
- '<div class="pq"><label>Cantidad que compras</label><input data-i="'+i+'" data-k="pq" type="number" inputmode="decimal" min="0" step="any" value="'+esc(r.pq)+'"></div>'+
- '<div><label>Unidad</label><select data-i="'+i+'" data-k="pu">'+opts(r.pu)+'</select></div>'+
- '<div class="m"><label>Merma (%)</label><input data-i="'+i+'" data-k="m" type="number" inputmode="decimal" min="0" max="95" step="any" value="'+esc(r.m)+'"></div>'+
- '<div class="foot"><span>Costo: <span class="cost" id="c'+i+'"></span> <span class="err" id="e'+i+'"></span></span><button class="link" data-del="'+i+'">Quitar</button></div></div>'}).join('')||'<p class="note">Aún no hay ingredientes. Agrega el primero para empezar.</p>';
- calc()}
-function calc(){
- var ing=0;
- S.rows.forEach(function(r,i){var x=rowCost(r);ing+=x.c;
-  var c=$('c'+i),e=$('e'+i);if(c)c.textContent=fmt.format(x.c);if(e)e.textContent=x.err?'Las unidades no son compatibles (peso, volumen o piezas).':''});
- var y=+S.yield>0?+S.yield:0,over=ing*(+S.over||0)/100,pack=(+S.pack||0)*y,batch=ing+over+pack;
- var unit=y?batch/y:0,m=Math.min(+S.margin||0,95)/100,price=unit/(1-m),pr=price-unit;
- $('rIng').textContent=fmt.format(ing);$('rOver').textContent=fmt.format(over);$('rPack').textContent=fmt.format(pack);
- $('rBatch').textContent=fmt.format(batch);$('rUnit').textContent=fmt.format(unit);
- $('rProfit').textContent=fmt.format(pr);$('rProfitB').textContent=fmt.format(pr*y);
- $('rPrice').textContent=y&&batch?fmt.format(price):'—';
- var cur=+S.cur;$('rReal').textContent=cur>0&&unit?(((cur-unit)/cur)*100).toFixed(1)+' %':'—'}
-function fill(){document.querySelectorAll('[data-g]').forEach(function(el){el.value=S[el.dataset.g]==null?'':S[el.dataset.g]})}
-document.addEventListener('input',function(e){var t=e.target;
- if(t.dataset.g){S[t.dataset.g]=t.type==='number'?(t.value===''?'':+t.value):t.value}
- else if(t.dataset.k){S.rows[+t.dataset.i][t.dataset.k]=t.type==='number'?(t.value===''?'':+t.value):t.value}
- else return;calc();save()});
-document.addEventListener('change',function(e){var t=e.target;if(t.tagName==='SELECT'&&t.dataset.k){S.rows[+t.dataset.i][t.dataset.k]=t.value;calc();save()}});
-document.addEventListener('click',function(e){var d=e.target.dataset.del;
- if(d!=null){S.rows.splice(+d,1);renderRows();save()}});
-$('add').onclick=function(){S.rows.push({n:'',q:'',u:'g',pp:'',pq:'',pu:'kg',m:0});renderRows();save();var l=document.querySelectorAll('.ing .n input');l[l.length-1].focus()};
-$('clear').onclick=function(){S={name:'',yield:'',pack:0,over:0,margin:50,cur:'',rows:[]};fill();renderRows();save()};
-fill();renderRows();
+/* ====== CONFIGURA AQUÍ TUS DATOS ====== */
+var DATOS={
+ whatsapp:'521XXXXXXXXXX',   /* número con lada, sin espacios ni signos. Ejemplo para México: 52 + 1 + 10 dígitos */
+ correo:'ingeniaalimentosmx@gmail.com',
+ asesorias:''                /* enlace de tu agenda (Calendly o Cal.com). Si está vacío, el botón lleva a Contacto */
+};
+document.getElementById('wa').href='https://wa.me/'+DATOS.whatsapp+'?text='+encodeURIComponent('Hola, vi su página y me gustaría más información.');
+var m=document.getElementById('mail');m.href='mailto:'+DATOS.correo;m.textContent=DATOS.correo;
+document.querySelectorAll('[data-msg]').forEach(function(a){a.href='https://wa.me/'+DATOS.whatsapp+'?text='+encodeURIComponent(a.dataset.msg)});
+if(DATOS.asesorias){document.getElementById('aseLink').href=DATOS.asesorias}
+document.getElementById('y').textContent=new Date().getFullYear();
+
+/* Carrusel */
+(function(){
+ var track=document.getElementById('track'),slides=track.querySelectorAll('.slide'),dots=document.getElementById('dots'),i=0,t=null;
+ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ slides.forEach(function(_,n){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Ir al ejemplo '+(n+1));b.onclick=function(){go(n);restart()};dots.appendChild(b)});
+ function go(n){i=(n+slides.length)%slides.length;track.style.transform='translateX(-'+(i*100)+'%)';
+  dots.querySelectorAll('button').forEach(function(b,k){b.setAttribute('aria-current',k===i?'true':'false')})}
+ function restart(){if(t)clearInterval(t);if(!reduce&&slides.length>1)t=setInterval(function(){go(i+1)},6000)}
+ document.getElementById('prev').onclick=function(){go(i-1);restart()};
+ document.getElementById('next').onclick=function(){go(i+1);restart()};
+ var car=track.parentNode;car.addEventListener('mouseenter',function(){if(t)clearInterval(t)});car.addEventListener('mouseleave',restart);
+ var x0=null;car.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+ car.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40){go(i+(d<0?1:-1));restart()}x0=null});
+ go(0);restart();
+})();
 </script>
 </body>
 </html>
